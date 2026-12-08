@@ -89,7 +89,8 @@ dependencies {
     // implementation 'com.squareup.duktape:duktape-android:' + duktapeVersion
     // implementation 'org.mozilla:rhino:' + rhinoVersion
     // 本地 AAR（离线可编译，避免依赖代理/网络）
-    implementation files('libs/quickjs-android-1.4.6.aar')
+    // [CI修复] AGP 7.4+ 禁止 library 直接依赖本地 .aar，已展开为 ':quickjs-android' 模块
+    implementation project(':quickjs-android')
 
     // Add kotlin support libs
     implementation 'androidx.core:core-ktx:' + kotlinCoreXVersion

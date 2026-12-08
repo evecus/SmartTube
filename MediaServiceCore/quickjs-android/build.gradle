@@ -1,0 +1,34 @@
+// [精简体积] [CI修复] 由 youtubeapi/libs/quickjs-android-1.4.6.aar 转换而来的本地 library 模块。
+// AGP 7.4+ 禁止 library 模块直接依赖本地 .aar（bundle AAR 时报错），故展开为模块：
+//   - classes.jar  -> libs/（本地 jar 依赖，打包进模块的 AAR）
+//   - *.so         -> src/main/jniLibs/（四个 ABI 的 quickjs native 库）
+apply from: '../SharedModules/constants.gradle'
+apply plugin: 'com.android.library'
+
+android {
+    namespace "com.quickjs"
+
+    compileSdkVersion project.ext.compileSdkVersion
+    buildToolsVersion project.ext.buildToolsVersion
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    defaultConfig {
+        minSdkVersion project.ext.minSdkVersion
+        targetSdkVersion project.ext.targetSdkVersion
+        consumerProguardFiles 'consumer-rules.pro'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+}
+
+dependencies {
+    api fileTree(dir: 'libs', include: ['*.jar'])
+}

@@ -4,6 +4,8 @@ def rootDir = gradle.ext.mediaServiceCoreRoot
 gradle.ext.sharedModulesRoot = new File(rootDir, '../SharedModules').exists() ? new File(rootDir, '../SharedModules') : new File(rootDir, './SharedModules')
 apply from: new File(gradle.ext.sharedModulesRoot, 'core_settings.gradle')
 
-include ':mediaserviceinterfaces', ':youtubeapi'
+include ':mediaserviceinterfaces', ':youtubeapi', ':quickjs-android'
 project(':mediaserviceinterfaces').projectDir = new File(rootDir, 'mediaserviceinterfaces')
 project(':youtubeapi').projectDir = new File(rootDir, 'youtubeapi')
+// [精简体积] [CI修复] 本地 aar 依赖转换成的 library 模块
+project(':quickjs-android').projectDir = new File(rootDir, 'quickjs-android')
