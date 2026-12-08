@@ -1,0 +1,96 @@
+name: Build SmartTube arm64 APK
+
+# 手动触发（可选 flavor）；推送 v* 标签时自动构建并创建 Release
+on:
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: "构建 flavor"
+        required: true
+        default: "ststable"
+        type: choice
+        options:
+          - ststable
+          - stbeta
+          - stfdroid
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    name: Build arm64 release APK
+    runs-on: ubuntu-latest
+
+    env:
+      # 手动触发时用输入值，标签触发时默认 ststable
+      FLAVOR: ${{ github.event.inputs.flavor || 'ststable' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # 仓库里的 local.properties 指向本机 SDK 路径，CI 上必须移除
+      - name: Remove local.properties
+        run: rm -f local.properties
+
+      # 签名配置（全部走 GitHub Secrets，缺省时产出未签名 APK）：
+      #   ANDROID_KEYSTORE_BASE64   keystore 文件的 base64（echo <base64> 可用 base64 -w 0 xxx.jks 生成）
+      #   ANDROID_KEYSTORE_PASSWORD keystore 密码
+      #   ANDROID_KEY_ALIAS         key 别名
+      #   ANDROID_KEY_PASSWORD      key 密码
+      - name: Restore signing config from secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > smarttubetv/keystore.jks
+            {
+              echo "storeFile=keystore.jks"
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "keyPassword=$KEY_PASSWORD"
+            } > keystore.properties
+            echo "签名配置已从 Secrets 恢复，将产出已签名 APK"
+          else
+            echo "::warning::未配置签名 Secrets，将产出未签名 APK"
+          fi
+
+      - name: Build arm64 release APK
+        run: |
+          chmod +x gradlew
+          # splits.abi 已限制为 arm64-v8a（见 smarttubetv/build.gradle）
+          ./gradlew "assemble${FLAVOR^}Release" --stacktrace
+
+      - name: Collect APKs
+        run: |
+          mkdir -p apk-output
+          find smarttubetv/build/outputs/apk -name "*.apk" -exec cp {} apk-output/ \;
+          ls -lh apk-output/
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartTube-${{ env.FLAVOR }}-arm64-release
+          path: apk-output/*.apk
+          if-no-files-found: error
+
+      # 推送 v* 标签时自动把 APK 发布到 GitHub Release
+      - name: Release on tag
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: apk-output/*.apk
+          generate_release_notes: true
