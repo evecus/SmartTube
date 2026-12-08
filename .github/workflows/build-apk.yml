@@ -80,17 +80,9 @@ jobs:
           find smarttubetv/build/outputs/apk -name "*.apk" -exec cp {} apk-output/ \;
           ls -lh apk-output/
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: SmartTube-${{ env.FLAVOR }}-arm64-release
-          path: apk-output/*.apk
-          if-no-files-found: error
 
-      # 推送 v* 标签时自动把 APK 发布到 GitHub Release
       - name: Release on tag
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: test
           files: apk-output/*.apk
-          generate_release_notes: true
