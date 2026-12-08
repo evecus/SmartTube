@@ -2,7 +2,7 @@
 // AGP 7.4+ 禁止 library 模块直接依赖本地 .aar（bundle AAR 时报错），故展开为模块：
 //   - classes.jar  -> libs/（本地 jar 依赖，打包进模块的 AAR）
 //   - *.so         -> src/main/jniLibs/（四个 ABI 的 quickjs native 库）
-apply from: '../SharedModules/constants.gradle'
+apply from: '../../SharedModules/constants.gradle'
 apply plugin: 'com.android.library'
 
 android {
