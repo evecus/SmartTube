@@ -1,6 +1,6 @@
-// [精简体积] ':filepicker-lib' 和 ':slidableactivity' 全工程零引用，已删除模块及依赖声明
-// include ':smarttubetv', ':common', ':chatkit', ':leanbackassistant', ':leanback-1.0.0', ':fragment-1.1.0', ':filepicker-lib', ':doubletapplayerview', ':slidableactivity'
-include ':smarttubetv', ':common', ':chatkit', ':leanbackassistant', ':leanback-1.0.0', ':fragment-1.1.0', ':doubletapplayerview'
+// 注意：filepicker-lib（arte.programar.materialfile）和 slidableactivity（com.r0adkll.slidr）
+// 被 common 的 AppDialogUtil / MotherActivity 引用，不能删除
+include ':smarttubetv', ':common', ':chatkit', ':leanbackassistant', ':leanback-1.0.0', ':fragment-1.1.0', ':filepicker-lib', ':doubletapplayerview', ':slidableactivity'
 
 def rootDir = settingsDir
 
