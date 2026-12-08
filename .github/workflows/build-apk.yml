@@ -2,6 +2,8 @@ name: Build SmartTube arm64 APK
 
 # 手动触发（可选 flavor）；推送 v* 标签时自动构建并创建 Release
 on:
+  push:
+    branches: [main, master]
   workflow_dispatch:
     inputs:
       flavor:

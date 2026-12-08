@@ -19,6 +19,7 @@ import androidx.leanback.app.HeadersSupportFragment;
 import androidx.leanback.widget.ItemBridgeAdapter;
 import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowHeaderPresenter;
+import androidx.leanback.widget.VerticalGridView;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
@@ -76,6 +77,10 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
                 .getDimensionPixelSize(R.dimen.browse_headers_vertical_spacing);
         topBar.setPadding(padStart, padTop, 0, spacing);
 
+        // IMPORTANT: use the same background as the headers list, otherwise the top bar
+        // looks like a separate black block glued on top of the sidebar.
+        applyGridBackground(root);
+
         topBar.addView(createSidebarAction(
                 context,
                 R.drawable.ic_sidebar_search,
@@ -84,22 +89,52 @@ public class ExtendedHeadersSupportFragment extends HeadersSupportFragment {
         ));
         topBar.addView(createSidebarAction(
                 context,
-                R.drawable.browse_title_account,
+                R.drawable.ic_sidebar_account,
                 context.getString(R.string.settings_accounts),
                 v -> AccountSelectionPresenter.instance(context).nextAccountOrDialog()
         ));
     }
 
     /**
-     * Mobile/tablet adaptation: create a sidebar action item styled like a header item
-     * (icon + label), so it looks like it sits on the same level as Home etc.
+     * Mobile/tablet adaptation: copy the headers grid background (brand color, set
+     * programmatically by BrowseFragment#setBrandColor) onto the sidebar container,
+     * so the top action area and the item list look like one continuous sidebar.
+     */
+    private void applyGridBackground(View root) {
+        ViewGroup container = root.findViewById(R.id.sidebar_top_container);
+        VerticalGridView grid = getVerticalGridView();
+
+        if (container == null || grid == null) {
+            return;
+        }
+
+        Drawable gridBg = grid.getBackground();
+
+        if (gridBg != null && gridBg.getConstantState() != null) {
+            container.setBackground(gridBg.getConstantState().newDrawable());
+        }
+    }
+
+    /**
+     * Mobile/tablet adaptation: create a sidebar action item styled exactly like a header
+     * item (icon + label, same alpha behavior), so it looks like it sits on the same
+     * level as Home etc.
      */
     private View createSidebarAction(Context context, int iconRes, String label, View.OnClickListener listener) {
         // Reuse the same layout as the regular header items
         View view = LayoutInflater.from(context).inflate(R.layout.icon_header_item, null);
-        view.setAlpha(1f); // header items start semi-transparent, actions stay fully visible
         view.setFocusable(true);
         view.setOnClickListener(listener);
+
+        // Same dimmed look as unselected header items; fully visible when focused/pressed
+        float dimAlpha = context.getResources()
+                .getFraction(R.fraction.lb_browse_header_unselect_alpha, 1, 1);
+        view.setAlpha(dimAlpha);
+        view.setOnFocusChangeListener((v, hasFocus) -> v.setAlpha(hasFocus ? 1f : dimAlpha));
+        view.setOnTouchListener((v, event) -> {
+            v.setAlpha(event.getAction() == android.view.MotionEvent.ACTION_DOWN ? 1f : dimAlpha);
+            return false; // let the click handler work as usual
+        });
 
         ImageView iconView = view.findViewById(R.id.header_icon);
         if (iconView != null) {
