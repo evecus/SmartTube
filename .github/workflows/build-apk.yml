@@ -15,9 +15,7 @@ on:
           - ststable
           - stbeta
           - stfdroid
-  push:
-    tags:
-      - "v*"
+  
 
 jobs:
   build:
