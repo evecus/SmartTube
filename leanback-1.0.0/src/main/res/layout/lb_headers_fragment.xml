@@ -14,7 +14,7 @@
      See the License for the specific language governing permissions and
      limitations under the License.
 -->
-<RelativeLayout
+<FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/browse_headers_root"
     android:transitionGroup="true"
@@ -23,16 +23,33 @@
     android:paddingEnd="@dimen/lb_browse_header_padding_end"
     android:elevation="@dimen/lb_browse_headers_z"
     >
-    <androidx.leanback.widget.VerticalGridView
-        android:id="@+id/browse_headers"
-        android:layout_width="@dimen/lb_browse_headers_width"
+    <!-- Mobile/tablet adaptation: wrap the headers grid so the sidebar top action bar
+         (search + account) lives INSIDE the sidebar, above the header items, instead of
+         floating on top of them. -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="match_parent"
-        style="?attr/headersVerticalGridStyle"/>
+        android:orientation="vertical"
+        >
+        <!-- Populated programmatically by ExtendedHeadersSupportFragment -->
+        <LinearLayout
+            android:id="@+id/sidebar_top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            />
+        <androidx.leanback.widget.VerticalGridView
+            android:id="@+id/browse_headers"
+            android:layout_width="@dimen/lb_browse_headers_width"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            style="?attr/headersVerticalGridStyle"/>
+    </LinearLayout>
     <View
         android:id="@+id/fade_out_edge"
-        android:layout_alignParentEnd="true"
+        android:layout_gravity="end"
         android:layout_width="@dimen/lb_browse_header_fading_length"
         android:layout_height="match_parent"
         android:background="@drawable/lb_headers_right_fading" >
     </View>
-</RelativeLayout>
+</FrameLayout>

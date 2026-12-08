@@ -22,9 +22,6 @@
     <!-- Decrease header spacing in BrowseView -->
     <style name="BrowseHeaderStyle" parent="Widget.Leanback.Headers.VerticalGridView">
         <item name="android:verticalSpacing">@dimen/browse_headers_vertical_spacing</item>
-        <!-- Mobile/tablet adaptation: leave room at top for the search/account button bar -->
-        <item name="android:paddingTop">@dimen/sidebar_top_buttons_height</item>
-        <item name="android:clipToPadding">false</item>
     </style>
 
     <!-- Color scheme: Teal (Default) -->

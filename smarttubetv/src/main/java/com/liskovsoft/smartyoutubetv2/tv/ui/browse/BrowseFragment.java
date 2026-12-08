@@ -10,8 +10,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -35,7 +33,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SplashPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.misc.CrashRestorer;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
@@ -65,8 +62,6 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
     private CrashRestorer mCrashRestorer;
     // Mobile/tablet adaptation: breadcrumb button that opens the category sidebar on phones
     private ImageButton mBreadcrumbButton;
-    // Mobile/tablet adaptation: search + account buttons placed inside the sidebar top
-    private LinearLayout mSidebarTopBar;
     // True only on phones (not TV, not tablet)
     private boolean mPhoneMode;
 
@@ -118,11 +113,8 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             addBreadcrumbButton((ViewGroup) root);
         }
 
-        // Mobile/tablet adaptation: put search + account buttons inside the sidebar top.
-        // On phones they follow the sidebar (shown when it opens); on tablets always visible.
-        if (root instanceof ViewGroup) {
-            addSidebarTopButtons((ViewGroup) root);
-        }
+        // Search + account buttons are placed inside the sidebar itself
+        // (see ExtendedHeadersSupportFragment#setupSidebarTopBar).
 
         return root;
     }
@@ -167,72 +159,6 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         }
         mBreadcrumbButton.setVisibility(targetVisibility);
         mBreadcrumbButton.setAlpha(visible ? 1f : 0f);
-    }
-
-    /**
-     * Mobile/tablet adaptation: create the search + account button bar at the top of the
-     * category sidebar. On phones it is shown together with the sidebar; on tablets it is
-     * always visible (the sidebar is permanent there).
-     */
-    private void addSidebarTopButtons(ViewGroup root) {
-        mSidebarTopBar = new LinearLayout(getContext());
-        mSidebarTopBar.setOrientation(LinearLayout.HORIZONTAL);
-        mSidebarTopBar.setGravity(Gravity.CENTER_VERTICAL);
-        mSidebarTopBar.setClickable(true);
-
-        int btnSize = getResources().getDimensionPixelSize(R.dimen.breadcrumb_button_size);
-        int margin = getResources().getDimensionPixelSize(R.dimen.breadcrumb_button_margin);
-        int sidebarWidth = getResources().getDimensionPixelSize(R.dimen.lb_browse_headers_width);
-
-        // Search button
-        ImageButton searchBtn = new ImageButton(getContext());
-        searchBtn.setImageResource(android.R.drawable.ic_menu_search);
-        searchBtn.setBackgroundResource(R.drawable.bg_breadcrumb_button);
-        searchBtn.setContentDescription(getString(R.string.action_search));
-        searchBtn.setClickable(true);
-        searchBtn.setFocusable(true);
-        LinearLayout.LayoutParams searchLp = new LinearLayout.LayoutParams(btnSize, btnSize);
-        searchBtn.setLayoutParams(searchLp);
-        searchBtn.setOnClickListener(v -> SearchPresenter.instance(getContext()).startSearch(null));
-        mSidebarTopBar.addView(searchBtn);
-
-        // Account button (avatar is loaded by AccountSelectionPresenter when tapped)
-        ImageButton accountBtn = new ImageButton(getContext());
-        accountBtn.setImageResource(R.drawable.browse_title_account);
-        accountBtn.setBackgroundResource(R.drawable.bg_breadcrumb_button);
-        accountBtn.setContentDescription(getString(R.string.settings_accounts));
-        accountBtn.setClickable(true);
-        accountBtn.setFocusable(true);
-        LinearLayout.LayoutParams accountLp = new LinearLayout.LayoutParams(btnSize, btnSize);
-        accountLp.setMarginStart(margin);
-        accountBtn.setLayoutParams(accountLp);
-        accountBtn.setOnClickListener(v -> AccountSelectionPresenter.instance(getContext()).nextAccountOrDialog());
-        mSidebarTopBar.addView(accountBtn);
-
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                sidebarWidth, FrameLayout.LayoutParams.WRAP_CONTENT);
-        lp.gravity = Gravity.TOP | Gravity.START;
-        lp.setMargins(margin, margin, 0, 0);
-        mSidebarTopBar.setLayoutParams(lp);
-
-        // Add on top so it is not covered by the rows/headers views
-        root.addView(mSidebarTopBar);
-
-        // Phones: starts hidden with the sidebar. Tablets: always visible.
-        updateSidebarTopBarVisibility(!mPhoneMode);
-    }
-
-    /**
-     * Show/hide the sidebar top button bar in sync with the sidebar visibility.
-     */
-    private void updateSidebarTopBarVisibility(boolean visible) {
-        if (mSidebarTopBar == null) {
-            return;
-        }
-        int targetVisibility = visible ? View.VISIBLE : View.GONE;
-        if (mSidebarTopBar.getVisibility() != targetVisibility) {
-            mSidebarTopBar.setVisibility(targetVisibility);
-        }
     }
 
     @Override
@@ -353,13 +279,11 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                 @Override
                 public void onHeadersTransitionStart(boolean withHeaders) {
                     updateBreadcrumbVisibility(!withHeaders);
-                    updateSidebarTopBarVisibility(withHeaders);
                 }
 
                 @Override
                 public void onHeadersTransitionStop(boolean withHeaders) {
                     updateBreadcrumbVisibility(!withHeaders);
-                    updateSidebarTopBarVisibility(withHeaders);
                 }
             });
         }

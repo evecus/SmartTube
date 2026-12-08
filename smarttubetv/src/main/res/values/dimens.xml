@@ -147,6 +147,4 @@
     <!-- Mobile/tablet adaptation: breadcrumb (hamburger) button shown on phones to open the sidebar -->
     <dimen name="breadcrumb_button_size">44dp</dimen>
     <dimen name="breadcrumb_button_margin">12dp</dimen>
-    <!-- Space reserved at the top of the sidebar for the search/account button bar -->
-    <dimen name="sidebar_top_buttons_height">68dp</dimen>
 </resources>
